@@ -276,18 +276,9 @@ class CollectionRoute(private val daoManager: DaoManager, private val vertx: Ver
         val collectionToDelete = findCollection(id, JsonArray(collectionsWithChildren))
             ?: throw RuntimeException("Collection not found")
 
-        val oldRank = collections.indexOfFirst { it.id == id }
-        if (oldRank == -1) {
-            throw RuntimeException("Collection not found")
-        }
-        val newCollections = collections.toMutableList()
-        newCollections.removeAt(oldRank)
-        newCollections.forEachIndexed { index, collectionDb ->
-            collectionDb.jsonData().put("rank", index)
-            daoManager.collectionDao.update(collectionDb)
-        }
-
-
+        // NOTE: createCollectionsResponse removed the secrets from these objects, so they
+        // must not be saved: that erased the secrets of every other collection. The ranks
+        // of the others only have to stay in order, a gap is fine.
         TransactionManager.callInTransaction(daoManager.connectionSource) {
             deleteCollectionAndChildren(collectionToDelete)
         }
