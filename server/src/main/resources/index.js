@@ -47,7 +47,9 @@ try {
     // --------------------------
     await jasmine.getEnv().execute();
 } catch (e) {
-    __internalError = e.message;
+    // exec() rejects with a string. Without this a script whose request does not exist
+    // counted as passed.
+    __internalError = String(e?.message ?? e);
 } finally {
     __continuation.resume();
 }
